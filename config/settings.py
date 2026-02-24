@@ -26,7 +26,7 @@ SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
 DEBUG = False
 
 ALLOWED_HOSTS = [
-    'yourusername.pythonanywhere.com',
+    'pharmacysell.pythonanywhere.com',
     'localhost',
     '127.0.0.1',
 ]
