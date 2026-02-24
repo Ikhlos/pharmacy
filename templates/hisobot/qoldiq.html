@@ -1,0 +1,25 @@
+<!-- templates/hisobot/qoldiq.html -->
+{% extends 'base.html' %}
+{% block title %}Sklad qoldig'i{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom:1rem">
+    <h2>🏪 Sklad qoldig'i</h2>
+    <br>
+    <form style="display:flex; gap:1rem; align-items:flex-end"
+          hx-get="{% url 'hisobot:qoldiq' %}"
+          hx-target="#qoldiq-kontent"
+          hx-swap="innerHTML">
+        <div class="form-group" style="margin:0">
+            <label>Sana</label>
+            <input type="date" name="sana" value="{{ sana }}"
+                   style="padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px">
+        </div>
+        <button type="submit" class="btn btn-primary">Ko'rish</button>
+    </form>
+</div>
+
+<div id="qoldiq-kontent">
+    {% include 'hisobot/partials/qoldiq_jadval.html' %}
+</div>
+{% endblock %}

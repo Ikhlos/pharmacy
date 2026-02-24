@@ -1,0 +1,41 @@
+<!-- templates/hisobot/asosiy.html -->
+{% extends 'base.html' %}
+{% block title %}Hisobot{% endblock %}
+
+{% block content %}
+
+<!-- Filtr -->
+<div class="card" style="margin-bottom:1rem">
+    <form style="display:flex; gap:1rem; align-items:flex-end; flex-wrap:wrap"
+          hx-get="{% url 'hisobot:asosiy' %}"
+          hx-target="#hisobot-kontent"
+          hx-swap="innerHTML"
+          hx-push-url="true">
+
+        <div class="form-group" style="margin:0">
+            <label>Dan</label>
+            <input type="date" name="dan" value="{{ dan }}"
+                   style="padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px">
+        </div>
+        <div class="form-group" style="margin:0">
+            <label>Gacha</label>
+            <input type="date" name="gacha" value="{{ gacha }}"
+                   style="padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px">
+        </div>
+
+        <!-- Tez tugmalar -->
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary">Ko'rish</button>
+            <a href="?dan={% now 'Y-m-d' %}&gacha={% now 'Y-m-d' %}"
+               class="btn" style="background:#f0f0f0">Bugun</a>
+            <a href="?dan={{ oy_boshi }}&gacha={% now 'Y-m-d' %}"
+               class="btn" style="background:#f0f0f0">Bu oy</a>
+        </div>
+    </form>
+</div>
+
+<div id="hisobot-kontent">
+    {% include 'hisobot/partials/kontent.html' %}
+</div>
+
+{% endblock %}

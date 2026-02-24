@@ -1,0 +1,33 @@
+<!-- templates/dorilar/partials/dorilar_jadval.html -->
+<table>
+    <thead>
+        <tr>
+            <th>Nomi</th>
+            <th>Kategoriya</th>
+            <th>Birlik</th>
+            <th>Qoldiq</th>
+            <th>Holat</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for dori in dorilar %}
+        <tr>
+            <td>{{ dori.nomi }}</td>
+            <td>{{ dori.kategoriya|default:"—" }}</td>
+            <td>{{ dori.get_birlik_display }}</td>
+            <td>{{ dori.umumiy_qoldiq }} {{ dori.get_birlik_display }}</td>
+            <td>
+                {% if dori.kam_qoldiqmi %}
+                    <span class="badge badge-danger">Kam qoldiq</span>
+                {% else %}
+                    <span class="badge badge-success">Normal</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+            <tr><td colspan="5" style="text-align:center; color:#999">Dorilar topilmadi</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include 'includes/pagination.html' %}

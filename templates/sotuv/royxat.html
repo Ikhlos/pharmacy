@@ -1,0 +1,16 @@
+<!-- templates/sotuv/royxat.html -->
+{% extends 'base.html' %}
+{% block title %}Sotuvlar{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+        <h2>🛒 Sotuvlar</h2>
+        <a href="{% url 'sotuv:qoshish' %}" class="btn btn-primary">+ Yangi sotuv</a>
+    </div>
+
+    <div id="jadval-container">
+        {% include 'sotuv/partials/jadval.html' %}
+    </div>
+</div>
+{% endblock %}

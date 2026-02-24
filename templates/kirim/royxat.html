@@ -1,0 +1,16 @@
+<!-- templates/kirim/royxat.html -->
+{% extends 'base.html' %}
+{% block title %}Kirimlar{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+        <h2>📦 Kirimlar</h2>
+        <a href="{% url 'kirim:qoshish' %}" class="btn btn-primary">+ Yangi kirim</a>
+    </div>
+
+    <div id="jadval-container">
+        {% include 'kirim/partials/jadval.html' %}
+    </div>
+</div>
+{% endblock %}

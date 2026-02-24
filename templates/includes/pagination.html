@@ -1,0 +1,77 @@
+<!-- templates/includes/pagination.html -->
+{% if page_obj.paginator.num_pages > 1 %}
+<div style="display:flex; align-items:center; justify-content:space-between; margin-top:1.5rem; flex-wrap:wrap; gap:1rem">
+
+    <!-- Ma'lumot -->
+    <div style="color:#666; font-size:0.9rem">
+        Jami <strong>{{ page_obj.paginator.count }}</strong> ta |
+        {{ page_obj.start_index }}–{{ page_obj.end_index }} ko'rsatilmoqda
+    </div>
+
+    <!-- Tugmalar -->
+    <div style="display:flex; gap:0.4rem; align-items:center">
+
+        <!-- Birinchi -->
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-get="?page=1{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-target="#jadval-container"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           style="padding:0.4rem 0.7rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#333; background:white">
+            «
+        </a>
+
+        <!-- Oldingi -->
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-get="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-target="#jadval-container"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           style="padding:0.4rem 0.7rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#333; background:white">
+            ‹
+        </a>
+        {% endif %}
+
+        <!-- Sahifa raqamlari -->
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <span style="padding:0.4rem 0.8rem; border-radius:6px; background:#3498db; color:white; font-weight:600">
+                    {{ num }}
+                </span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                   hx-get="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+                   hx-target="#jadval-container"
+                   hx-swap="innerHTML"
+                   hx-push-url="true"
+                   style="padding:0.4rem 0.8rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#333; background:white">
+                    {{ num }}
+                </a>
+            {% endif %}
+        {% endfor %}
+
+        <!-- Keyingi -->
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-get="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-target="#jadval-container"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           style="padding:0.4rem 0.7rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#333; background:white">
+            ›
+        </a>
+
+        <!-- Oxirgi -->
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-get="?page={{ page_obj.paginator.num_pages }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}"
+           hx-target="#jadval-container"
+           hx-swap="innerHTML"
+           hx-push-url="true"
+           style="padding:0.4rem 0.7rem; border:1px solid #ddd; border-radius:6px; text-decoration:none; color:#333; background:white">
+            »
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}

@@ -1,0 +1,163 @@
+<!-- templates/hisobot/partials/kontent.html -->
+
+<!-- Kartochkalar -->
+<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-bottom:1.5rem">
+
+    <div class="card" style="border-left:4px solid #3498db; padding:1.2rem">
+        <div style="color:#666; font-size:0.85rem">📦 Kirim summasi</div>
+        <div style="font-size:1.5rem; font-weight:700; margin-top:0.3rem">
+            {{ kirim_summasi|floatformat:0 }} <small style="font-size:0.9rem; color:#888">so'm</small>
+        </div>
+        <div style="color:#888; font-size:0.8rem; margin-top:0.2rem">{{ kirim_soni }} ta kirim</div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #27ae60; padding:1.2rem">
+        <div style="color:#666; font-size:0.85rem">🛒 Sotuv summasi</div>
+        <div style="font-size:1.5rem; font-weight:700; margin-top:0.3rem">
+            {{ sotuv_summasi|floatformat:0 }} <small style="font-size:0.9rem; color:#888">so'm</small>
+        </div>
+        <div style="color:#888; font-size:0.8rem; margin-top:0.2rem">{{ sotuv_soni }} ta sotuv</div>
+    </div>
+
+    <div class="card" style="border-left:4px solid {% if foyda >= 0 %}#27ae60{% else %}#e74c3c{% endif %}; padding:1.2rem">
+        <div style="color:#666; font-size:0.85rem">💰 Foyda</div>
+        <div style="font-size:1.5rem; font-weight:700; margin-top:0.3rem;
+                    color:{% if foyda >= 0 %}#27ae60{% else %}#e74c3c{% endif %}">
+            {{ foyda|floatformat:0 }} <small style="font-size:0.9rem">so'm</small>
+        </div>
+    </div>
+
+    <div class="card" style="border-left:4px solid #9b59b6; padding:1.2rem">
+        <div style="color:#666; font-size:0.85rem">🏪 Sklad qiymati</div>
+        <div style="font-size:1.5rem; font-weight:700; margin-top:0.3rem">
+            {{ qoldiq_umumiy|floatformat:0 }} <small style="font-size:0.9rem; color:#888">so'm</small>
+        </div>
+    </div>
+</div>
+
+<!-- Grafik + Top dorilar -->
+<div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem">
+
+    <!-- Kunlik sotuv grafik -->
+    <div class="card">
+        <h3 style="margin-bottom:1rem">📈 Kunlik sotuv</h3>
+        {% if kunlik %}
+        <canvas id="sotuv-grafik" height="200"></canvas>
+        <script>
+        (function() {
+            const ctx = document.getElementById('sotuv-grafik')
+            if (!ctx) return
+            if (window.sotuvGrafik) window.sotuvGrafik.destroy()
+
+            window.sotuvGrafik = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [{% for k in kunlik %}'{{ k.sana }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+                    datasets: [{
+                        label: "Sotuv (so'm)",
+                        data: [{% for k in kunlik %}{{ k.summa }}{% if not forloop.last %},{% endif %}{% endfor %}],
+                        backgroundColor: 'rgba(52, 152, 219, 0.7)',
+                        borderColor: '#3498db',
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(v) {
+                                    return v.toLocaleString() + " so'm"
+                                }
+                            }
+                        }
+                    }
+                }
+            })
+        })()
+        </script>
+        {% else %}
+        <p style="color:#aaa; text-align:center; padding:2rem">Ma'lumot yo'q</p>
+        {% endif %}
+    </div>
+
+    <!-- Top dorilar -->
+    <div class="card">
+        <h3 style="margin-bottom:1rem">🏆 Eng ko'p sotilganlar</h3>
+        {% if top_dorilar %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Dori</th>
+                    <th>Miqdor</th>
+                    <th>Summa</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in top_dorilar %}
+                <tr>
+                    <td style="color:#aaa">{{ forloop.counter }}</td>
+                    <td>{{ d.partiya__dori__nomi }}</td>
+                    <td>{{ d.jami_miqdor }}</td>
+                    <td>{{ d.jami_summa|floatformat:0 }} so'm</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="color:#aaa; text-align:center; padding:2rem">Ma'lumot yo'q</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Ogohlantirishlar -->
+{% if muddat_otganlar %}
+<div class="card" style="border-left:4px solid #e74c3c; margin-bottom:1.5rem">
+    <h3 style="color:#e74c3c; margin-bottom:1rem">❌ Muddati o'tgan dorilar ({{ muddat_otganlar.count }} ta)</h3>
+    <table>
+        <thead>
+            <tr><th>Dori</th><th>Miqdor</th><th>Muddat</th></tr>
+        </thead>
+        <tbody>
+            {% for p in muddat_otganlar %}
+            <tr>
+                <td>{{ p.dori.nomi }}</td>
+                <td>{{ p.qoldiq }} {{ p.dori.get_birlik_display }}</td>
+                <td style="color:#e74c3c">{{ p.yaroqlilik_muddati }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if tugayotganlar %}
+<div class="card" style="border-left:4px solid #f39c12">
+    <h3 style="color:#f39c12; margin-bottom:1rem">⚠️ 30 kun ichida tugaydigan dorilar ({{ tugayotganlar.count }} ta)</h3>
+    <table>
+        <thead>
+            <tr><th>Dori</th><th>Qoldiq</th><th>Muddat</th><th>Qoldi</th></tr>
+        </thead>
+        <tbody>
+            {% for p in tugayotganlar %}
+            <tr>
+                <td>{{ p.dori.nomi }}</td>
+                <td>{{ p.qoldiq }} {{ p.dori.get_birlik_display }}</td>
+                <td>{{ p.yaroqlilik_muddati }}</td>
+                <td>
+                    {% with kunlar=p.yaroqlilik_muddati|timeuntil %}
+                    <span class="badge {% if '0' in kunlar %}badge-danger{% else %}badge-warning{% endif %}">
+                        {{ kunlar }}
+                    </span>
+                    {% endwith %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}

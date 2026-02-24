@@ -1,0 +1,27 @@
+<!-- templates/dorilar/royxat.html -->
+{% extends 'base.html' %}
+{% block title %}Dorilar{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem">
+        <h2>💊 Dorilar ro'yxati</h2>
+        <a href="{% url 'dorilar:qoshish' %}" class="btn btn-primary">+ Yangi dori</a>
+    </div>
+
+    <!-- HTMX qidiruv -->
+    <div class="form-group">
+        <input type="text"
+               name="q"
+               placeholder="Dori qidirish..."
+               hx-get="{% url 'dorilar:royxat' %}"
+               hx-trigger="keyup changed delay:300ms"
+               hx-target="#dorilar-jadval"
+               hx-swap="innerHTML">
+    </div>
+
+    <div id="jadval-container">
+        {% include 'dorilar/partials/dorilar_jadval.html' %}
+    </div>
+</div>
+{% endblock %}

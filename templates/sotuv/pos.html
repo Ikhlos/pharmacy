@@ -1,0 +1,358 @@
+<!-- templates/sotuv/pos.html -->
+{% extends 'base.html' %}
+{% block title %}Kassa — POS{% endblock %}
+
+{% block content %}
+<div x-data="posApp()">
+
+    <div style="display:grid; grid-template-columns:1fr 420px; gap:1.5rem; align-items:start">
+
+        <!-- CHAP TOMON -->
+        <div>
+
+            <!-- Holat paneli -->
+            <div class="card" style="margin-bottom:1rem; padding:1rem 1.5rem">
+                <div style="display:flex; align-items:center; gap:1rem">
+                    <div style="width:12px; height:12px; border-radius:50%; background:#27ae60"></div>
+                    <span style="color:#666; font-size:0.9rem">✅ Barkod scanner tayyor</span>
+                    <span x-show="oxirgi_scan"
+                          style="margin-left:auto; background:#f0f0f0; padding:0.2rem 0.8rem; border-radius:20px; font-size:0.85rem">
+                        🔍 <span x-text="oxirgi_scan"></span>
+                    </span>
+                    <span x-show="miqdor_rejim"
+                          style="background:#fff3cd; padding:0.2rem 0.8rem; border-radius:20px; font-size:0.85rem; color:#856404">
+                        🔢 Miqdor: <strong x-text="kirilayotgan_son"></strong>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Miqdor rejimi -->
+            <div x-show="miqdor_rejim"
+                 class="card"
+                 style="margin-bottom:1rem; padding:1rem 1.5rem; border:2px solid #f39c12; background:#fffbf0">
+                <div style="display:flex; align-items:center; justify-content:space-between">
+                    <div>
+                        <strong style="color:#f39c12">🔢 Miqdor kiritish rejimi</strong>
+                        <div style="font-size:0.9rem; color:#666; margin-top:0.2rem">
+                            Keyingi scan qilinadigan dorining miqdori:
+                            <strong style="font-size:1.3rem; color:#333" x-text="kirilayotgan_son || '1'"></strong>
+                        </div>
+                    </div>
+                    <button @click="miqdor_rejim=false; kirilayotgan_son=''"
+                            style="background:none; border:none; color:#999; cursor:pointer; font-size:1.3rem">✕</button>
+                </div>
+            </div>
+
+            <!-- Qidiruv bo'limi -->
+            <div class="card">
+                <h3 style="margin-bottom:1rem">🔍 Nom bo'yicha qidirish</h3>
+
+                <input
+                    type="text"
+                    id="qidiruv-input"
+                    x-ref="qidiruv"
+                    name="q"
+                    placeholder="Dori nomini yozing..."
+                    autocomplete="off"
+                    style="width:100%; padding:0.7rem 1rem; border:1px solid #ddd; border-radius:8px; font-size:1rem"
+                    hx-get="{% url 'sotuv:pos_qidirish' %}"
+                    hx-trigger="keyup changed delay:300ms"
+                    hx-target="#qidiruv-natija"
+                    hx-swap="innerHTML"
+                    @focus="barkod_aktiv=false"
+                    @blur="barkod_aktiv=true; $nextTick(() => $refs.barkod.focus())">
+
+                <div id="qidiruv-natija" style="margin-top:1rem"></div>
+            </div>
+        </div>
+
+        <!-- O'NG TOMON: Savat -->
+        <div class="card" style="position:sticky; top:1rem">
+            <h2>🛒 Savat</h2>
+            <br>
+
+            <!-- Bo'sh -->
+            <div x-show="cart.length === 0"
+                 style="text-align:center; padding:2.5rem 0; color:#bbb">
+                <div style="font-size:3.5rem">🛒</div>
+                <div style="margin-top:0.5rem">Savat bo'sh</div>
+                <div style="font-size:0.85rem; margin-top:0.3rem">Barkod skan qiling</div>
+            </div>
+
+            <!-- Itemlar -->
+            <div x-show="cart.length > 0">
+                <template x-for="(item, i) in cart" :key="item.dori_id">
+                    <div style="padding:0.8rem 0; border-bottom:1px solid #f0f0f0"
+                         :style="i === oxirgi_qoshilgan ? 'background:#f0fff4; margin:0 -1.5rem; padding:0.8rem 1.5rem; border-radius:4px' : ''">
+
+                        <div style="display:flex; justify-content:space-between; align-items:start">
+                            <div style="flex:1; min-width:0; margin-right:0.5rem">
+                                <div style="font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis"
+                                     x-text="item.nomi"></div>
+                                <div style="font-size:0.82rem; color:#27ae60; margin-top:0.2rem">
+                                    <span x-text="format(item.narx)"></span> so'm / dona
+                                </div>
+                            </div>
+
+                            <!-- Miqdor boshqarish -->
+                            <div style="display:flex; align-items:center; gap:0.3rem; flex-shrink:0">
+                                <button @click="kamayt(i)"
+                                        style="width:28px;height:28px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:#f8f9fa">−</button>
+                                <input type="number"
+                                       x-model.number="item.miqdor"
+                                       @change="tekshir(i)"
+                                       @focus="barkod_aktiv=false"
+                                       @blur="barkod_aktiv=true; $nextTick(()=>$refs.barkod.focus())"
+                                       style="width:48px;text-align:center;border:1px solid #ddd;border-radius:6px;padding:3px;font-size:0.9rem"
+                                       min="1" :max="item.qoldiq">
+                                <button @click="oshir(i)"
+                                        style="width:28px;height:28px;border:1px solid #ddd;border-radius:6px;cursor:pointer;background:#f8f9fa">+</button>
+                                <button @click="ochir(i)"
+                                        style="width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;background:none;color:#e74c3c;font-size:1rem">✕</button>
+                            </div>
+                        </div>
+
+                        <!-- Jami -->
+                        <div style="text-align:right; font-weight:700; color:#2c3e50; margin-top:0.3rem; font-size:0.95rem">
+                            <span x-text="format(item.narx * item.miqdor)"></span> so'm
+                        </div>
+                    </div>
+                </template>
+
+                <!-- Jami -->
+                <div style="margin-top:1rem; padding:1rem; background:#f8f9fa; border-radius:8px">
+                    <div style="display:flex; justify-content:space-between; font-size:1.2rem; font-weight:700">
+                        <span>Jami:</span>
+                        <span style="color:#27ae60"><span x-text="format(jami())"></span> so'm</span>
+                    </div>
+                    <div style="color:#888; font-size:0.82rem; margin-top:0.3rem">
+                        <span x-text="cart.reduce((s,i)=>s+i.miqdor,0)"></span> dona /
+                        <span x-text="cart.length"></span> xil
+                    </div>
+                </div>
+
+                <br>
+
+                <button @click="sotish()"
+                        class="btn btn-success"
+                        style="width:100%; font-size:1.05rem; padding:0.85rem"
+                        :disabled="loading">
+                    <span x-show="!loading">✅ Sotish</span>
+                    <span x-show="loading">⏳ Kuting...</span>
+                </button>
+
+                <button @click="tozala()"
+                        class="btn btn-danger"
+                        style="width:100%; margin-top:0.5rem; padding:0.6rem">
+                    🗑 Savatni tozalash
+                </button>
+            </div>
+
+            <!-- Xato -->
+            <div x-show="xato"
+                 x-text="xato"
+                 @click="xato=''"
+                 class="alert alert-danger"
+                 style="margin-top:1rem; cursor:pointer"></div>
+
+            <!-- Muvaffaqiyat -->
+            <div x-show="xabar"
+                 x-text="xabar"
+                 class="alert alert-success"
+                 style="margin-top:1rem"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="/static/js/barcode_scanner.js"></script>
+<script>
+function posApp() {
+    return {
+        cart: [],
+        xato: '',
+        xabar: '',
+        loading: false,
+        oxirgi_scan: '',
+        miqdor_rejim: false,
+        kirilayotgan_son: '',
+        oxirgi_qoshilgan: -1,   // so'nggi → oxirgi
+        scanner: null,
+        son_timer: null,
+
+        init() {
+            this.scanner = new BarcodeScanner(
+                (kod) => this.barkodScan(kod),
+                { min_uzunlik: 3, timeout: 50 }
+            )
+            this.scanner.start()
+
+            document.addEventListener('keydown', (e) => {
+                const tag = document.activeElement.tagName
+                if (tag === 'INPUT' || tag === 'TEXTAREA') return
+
+                if (e.key >= '0' && e.key <= '9') {
+                    this.kirilayotgan_son += e.key
+                    this.miqdor_rejim = true
+                    clearTimeout(this.son_timer)
+                    this.son_timer = setTimeout(() => {
+                        this.kirilayotgan_son = ''
+                        this.miqdor_rejim = false
+                    }, 2000)
+                }
+
+                if (e.key === 'Backspace') {
+                    this.kirilayotgan_son = this.kirilayotgan_son.slice(0, -1)
+                    if (!this.kirilayotgan_son) this.miqdor_rejim = false
+                }
+
+                if (e.key === 'Escape') {
+                    this.kirilayotgan_son = ''
+                    this.miqdor_rejim = false
+                }
+            })
+        },
+
+        destroy() {
+            if (this.scanner) this.scanner.stop()
+        },
+
+        async barkodScan(kod) {
+            this.oxirgi_scan = kod
+
+            try {
+                const resp = await fetch(
+                    `{% url 'sotuv:pos_barkod' %}?barkod=${encodeURIComponent(kod)}`
+                )
+                const data = await resp.json()
+
+                if (data.topildi) {
+                    const miqdor = parseInt(this.kirilayotgan_son) || 1
+                    this.kirilayotgan_son = ''
+                    this.miqdor_rejim = false
+                    this.qosh(data.dori_id, data.nomi, data.narx, data.qoldiq, miqdor)
+                } else {
+                    this.$nextTick(() => {
+                        const input = document.getElementById('qidiruv-input')
+                        input.value = kod
+                        input.focus()
+                        input.dispatchEvent(new Event('keyup'))
+                    })
+                }
+            } catch(err) {
+                this.xato_korsat('Server bilan aloqa xatosi!')
+            }
+        },
+
+        qosh(dori_id, nomi, narx, qoldiq, miqdor) {
+            miqdor = miqdor || 1
+            narx = parseFloat(narx)
+            qoldiq = parseInt(qoldiq)
+            miqdor = parseInt(miqdor)
+
+            if (qoldiq === 0) {
+                this.xato_korsat(nomi + ' — qoldiq yoq!')
+                return
+            }
+
+            const idx = this.cart.findIndex(function(i) { return i.dori_id == dori_id })
+
+            if (idx >= 0) {
+                const yangi = this.cart[idx].miqdor + miqdor
+                this.cart[idx].miqdor = Math.min(yangi, qoldiq)
+                if (yangi > qoldiq) this.xato_korsat('Max qoldiq: ' + qoldiq)
+                this.oxirgi_qoshilgan = idx
+            } else {
+                this.cart.unshift({
+                    dori_id: dori_id,
+                    nomi: nomi,
+                    narx: narx,
+                    miqdor: Math.min(miqdor, qoldiq),
+                    qoldiq: qoldiq
+                })
+                this.oxirgi_qoshilgan = 0
+            }
+
+            setTimeout(() => { this.oxirgi_qoshilgan = -1 }, 1500)
+        },
+
+        oshir(i) {
+            const item = this.cart[i]
+            if (item.miqdor < item.qoldiq) {
+                item.miqdor++
+            } else {
+                this.xato_korsat('Max: ' + item.qoldiq)
+            }
+        },
+
+        kamayt(i) {
+            if (this.cart[i].miqdor > 1) {
+                this.cart[i].miqdor--
+            } else {
+                this.ochir(i)
+            }
+        },
+
+        tekshir(i) {
+            const item = this.cart[i]
+            if (item.miqdor > item.qoldiq) {
+                item.miqdor = item.qoldiq
+                this.xato_korsat('Max: ' + item.qoldiq)
+            }
+            if (item.miqdor < 1) item.miqdor = 1
+        },
+
+        ochir(i) {
+            this.cart.splice(i, 1)
+        },
+
+        tozala() {
+            this.cart = []
+            this.xato = ''
+        },
+
+        jami() {
+            return this.cart.reduce(function(s, i) { return s + i.narx * i.miqdor }, 0)
+        },
+
+        format(n) {
+            return Math.round(n).toLocaleString('uz-UZ')
+        },
+
+        xato_korsat(msg) {
+            this.xato = msg
+            setTimeout(() => { this.xato = '' }, 3000)
+        },
+
+        async sotish() {
+            if (!this.cart.length || this.loading) return
+            this.loading = true
+            this.xato = ''
+
+            try {
+                const resp = await fetch("{% url 'sotuv:pos_sotuv' %}", {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({ cart: this.cart })
+                })
+                const data = await resp.json()
+
+                if (data.ok) {
+                    window.location.href = '/sotuv/' + data.sotuv_id + '/'
+                } else {
+                    this.xato_korsat(data.xato || 'Xatolik!')
+                }
+            } catch(err) {
+                this.xato_korsat('Tarmoq xatoligi!')
+            } finally {
+                this.loading = false
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

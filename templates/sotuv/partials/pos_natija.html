@@ -1,0 +1,43 @@
+<!-- templates/sotuv/partials/pos_natija.html -->
+{% load l10n %}
+
+{% if not natijalar %}
+    <p style="color:#aaa; text-align:center; padding:1rem">Hech narsa topilmadi</p>
+
+{% else %}
+    {% for n in natijalar %}
+    <div style="display:flex; align-items:center; justify-content:space-between;
+                padding:0.8rem 1rem; border:1px solid #eee; border-radius:8px;
+                margin-bottom:0.5rem;
+                {% if n.qoldiq == 0 %}opacity:0.5; background:#fafafa{% else %}background:white{% endif %}">
+
+        <div>
+            <div style="font-weight:600">{{ n.dori.nomi }}</div>
+            <div style="font-size:0.85rem; color:#666; margin-top:0.2rem">
+                {% if n.dori.barkod %}
+                    <span style="background:#f0f0f0; padding:1px 6px; border-radius:4px; margin-right:0.5rem">{{ n.dori.barkod }}</span>
+                {% endif %}
+                Qoldiq: <strong>{{ n.qoldiq }}</strong> {{ n.dori.get_birlik_display }}
+                &nbsp;|&nbsp;
+                <span style="color:#27ae60; font-weight:600">{{ n.narx|floatformat:0 }} so'm</span>
+            </div>
+        </div>
+
+        {% if n.qoldiq > 0 %}
+        <button
+            class="btn btn-success pos-qosh-btn"
+            style="white-space:nowrap"
+            onclick="document.querySelector('[x-data]').__x.$data.cartga_qosh(
+                {{ n.dori.pk }},
+                '{{ n.dori.nomi|escapejs }}',
+                '{{ n.narx }}',
+                {{ n.qoldiq }}
+            )">
+            ➕ Qo'shish
+        </button>
+        {% else %}
+        <span class="badge badge-danger">Tugagan</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+{% endif %}

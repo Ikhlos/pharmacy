@@ -1,0 +1,38 @@
+<!-- templates/hisobot/partials/qoldiq_jadval.html -->
+<div class="card">
+    <div style="display:flex; justify-content:space-between; margin-bottom:1rem">
+        <span style="color:#666">{{ sana }} sanasidagi holat</span>
+        <strong>Jami: {{ umumiy_summa|floatformat:0 }} so'm</strong>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Dori</th>
+                <th>Kategoriya</th>
+                <th>Jami qoldiq</th>
+                <th>Summa</th>
+                <th>Partiyalar</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in dorilar_qoldiq %}
+            <tr>
+                <td><strong>{{ d.dori.nomi }}</strong></td>
+                <td>{{ d.dori.kategoriya|default:"—" }}</td>
+                <td>{{ d.jami_qoldiq }} {{ d.dori.get_birlik_display }}</td>
+                <td>{{ d.jami_summa|floatformat:0 }} so'm</td>
+                <td style="font-size:0.85rem; color:#666">
+                    {% for p in d.partiyalar %}
+                        {{ p.qoldiq }} dona ({{ p.yaroqlilik_muddati }}){% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center; color:#aaa; padding:2rem">Qoldiq yo'q</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>

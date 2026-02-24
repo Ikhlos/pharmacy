@@ -1,0 +1,241 @@
+<!-- templates/dorilar/forma.html -->
+{% extends 'base.html' %}
+{% block title %}{{ sarlavha }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:600px; margin:0 auto"
+     x-data="doriForma()">
+
+    <h2>💊 {{ sarlavha }}</h2>
+    <br>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="grid-2">
+
+            <!-- Dori nomi -->
+            <div class="form-group">
+                <label>Dori nomi <span style="color:red">*</span></label>
+                <input type="text"
+                       name="nomi"
+                       placeholder="Masalan: Paracetamol 500mg"
+                       value="{{ form.nomi.value|default:'' }}"
+                       required>
+            </div>
+
+            <!-- Birlik -->
+            <div class="form-group">
+                <label>Birlik <span style="color:red">*</span></label>
+                <select name="birlik">
+                    {% for val, label in form.fields.birlik.choices %}
+                    <option value="{{ val }}"
+                        {% if form.birlik.value == val %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Kategoriya — searchable + yangi qo'shish -->
+            <div class="form-group" style="grid-column: span 2">
+    <label>Kategoriya</label>
+
+    <div style="position:relative" x-data x-init="$el.__x = $el.closest('[x-data]').__x">
+
+        <!-- Tanlangan bo'lsa — ustida ko'rinadigan div -->
+        <div x-show="tanlangan"
+             @click="tanlangan = null; qidiruv = ''; ochiq = true; $nextTick(() => $refs.katInput.focus())"
+             style="display:flex; align-items:center; justify-content:space-between;
+                    padding:0.6rem 0.8rem; border:1px solid #ddd; border-radius:6px;
+                    cursor:pointer; background:white; min-height:38px">
+            <span x-text="tanlangan ? tanlangan.nomi : ''" style="color:#333"></span>
+            <span style="color:#aaa; font-size:0.75rem">✕ o'zgartirish</span>
+        </div>
+
+        <!-- Tanlangan bo'lmasa — qidiruv input -->
+        <input type="text"
+               x-ref="katInput"
+               x-show="!tanlangan"
+               placeholder="Qidirish yoki yangi kategoriya..."
+               x-model="qidiruv"
+               @focus="ochiq = true"
+               @click.outside="ochiq = false"
+               @keydown.escape="ochiq = false"
+               @keydown.arrow-down.prevent="kursor = Math.min(kursor+1, filtrlangan.length-1)"
+               @keydown.arrow-up.prevent="kursor = Math.max(kursor-1, 0)"
+               @keydown.enter.prevent="tanlash(filtrlangan[kursor])"
+               autocomplete="off"
+               style="width:100%">
+
+        <!-- Hidden input -->
+        <input type="hidden"
+               name="kategoriya"
+               :value="tanlangan ? tanlangan.id : ''">
+
+        <!-- Dropdown -->
+        <div x-show="ochiq && !tanlangan"
+             style="position:absolute; top:100%; left:0; right:0; z-index:100;
+                    background:white; border:1px solid #ddd; border-radius:8px;
+                    box-shadow:0 4px 12px rgba(0,0,0,0.1); max-height:250px;
+                    overflow-y:auto; margin-top:2px">
+
+            <template x-for="(kat, i) in filtrlangan" :key="kat.id">
+                <div @click="tanlash(kat)"
+                     :style="i === kursor ? 'background:#f0f7ff' : ''"
+                     style="padding:0.6rem 1rem; cursor:pointer; border-bottom:1px solid #f5f5f5"
+                     @mouseover="kursor = i">
+                    <span x-text="kat.nomi"></span>
+                </div>
+            </template>
+
+            <template x-if="filtrlangan.length === 0 && qidiruv.trim()">
+                <div style="padding:0.8rem 1rem">
+                    <div style="color:#888; font-size:0.85rem; margin-bottom:0.5rem">
+                        Topilmadi — yangi qo'shasizmi?
+                    </div>
+                    <button type="button"
+                            @click="yangiKategoriyaQosh()"
+                            class="btn btn-success"
+                            style="width:100%"
+                            :disabled="qoshilmoqda">
+                        <span x-show="!qoshilmoqda">+ "<span x-text="qidiruv"></span>" qo'shish</span>
+                        <span x-show="qoshilmoqda">⏳ Qo'shilmoqda...</span>
+                    </button>
+                </div>
+            </template>
+
+            <template x-if="filtrlangan.length === 0 && !qidiruv.trim()">
+                <div style="padding:1rem; text-align:center; color:#aaa; font-size:0.85rem">
+                    Hali kategoriya yo'q
+                </div>
+            </template>
+        </div>
+    </div>
+
+    <div id="kategoriya-xabar" style="margin-top:0.3rem"></div>
+</div>
+
+            <!-- Minimum qoldiq -->
+            <div class="form-group">
+                <label>Minimum qoldiq</label>
+                <input type="number"
+                       name="minimum_qoldiq"
+                       min="0"
+                       value="{{ form.minimum_qoldiq.value|default:'10' }}">
+            </div>
+
+            <!-- Barkod -->
+            <div class="form-group">
+                <label>Barkod</label>
+                <input type="text"
+                       name="barkod"
+                       placeholder="Ixtiyoriy"
+                       value="{{ form.barkod.value|default:'' }}">
+            </div>
+
+        </div>
+
+        {% if form.errors %}
+        <div class="alert alert-danger" style="margin-bottom:1rem">
+            {% for field, errors in form.errors.items %}
+                {% for error in errors %}{{ error }}{% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="display:flex; gap:1rem; justify-content:flex-end">
+            <a href="{% url 'dorilar:royxat' %}" class="btn">Bekor qilish</a>
+            <button type="submit" class="btn btn-success">💾 Saqlash</button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function doriForma() {
+    return {
+        // Barcha kategoriyalar
+        kategoriyalar: [
+            {% for kat in kategoriyalar %}
+            { id: {{ kat.pk }}, nomi: '{{ kat.nomi|escapejs }}' },
+            {% endfor %}
+        ],
+
+        qidiruv: '{{ form.kategoriya.value|default:"" }}',
+        tanlangan: null,
+        ochiq: false,
+        kursor: 0,
+        qoshilmoqda: false,
+
+        get filtrlangan() {
+            if (!this.qidiruv.trim()) return this.kategoriyalar
+            const q = this.qidiruv.toLowerCase()
+            return this.kategoriyalar.filter(k => k.nomi.toLowerCase().includes(q))
+        },
+
+        init() {
+            // Agar editing bo'lsa — tanlanganni o'rnatish
+            const mavjud_id = {{ form.kategoriya.value|default:'null' }}
+            if (mavjud_id) {
+                const topildi = this.kategoriyalar.find(k => k.id == mavjud_id)
+                if (topildi) {
+                    this.tanlangan = topildi
+                    this.qidiruv = topildi.nomi
+                }
+            }
+
+            // Yangi kategoriya qo'shilganda
+            window.addEventListener('kategoriya-qoshildi', (e) => {
+                const yangi = { id: e.detail.id, nomi: e.detail.nomi }
+                this.kategoriyalar.push(yangi)
+                this.tanlash(yangi)
+            })
+        },
+
+        tanlash(kat) {
+            if (!kat) return
+            this.tanlangan = kat
+            this.qidiruv = kat.nomi
+            this.ochiq = false
+        },
+
+        tozalash() {
+            this.tanlangan = null
+            this.qidiruv = ''
+            this.ochiq = false
+        },
+
+        async yangiKategoriyaQosh() {
+            const nomi = this.qidiruv.trim()
+            if (!nomi || this.qoshilmoqda) return
+
+            this.qoshilmoqda = true
+
+            try {
+                const formData = new FormData()
+                formData.append('nomi', nomi)
+                formData.append('csrfmiddlewaretoken', '{{ csrf_token }}')
+
+                const resp = await fetch("{% url 'dorilar:kategoriya_qoshish' %}", {
+                    method: 'POST',
+                    body: formData
+                })
+
+                const html = await resp.text()
+                document.getElementById('kategoriya-xabar').innerHTML = html
+
+                // Alpine event orqali yangilash
+                // kategoriya_option.html partial x-init orqali event chiqaradi
+
+            } catch(e) {
+                console.error(e)
+            } finally {
+                this.qoshilmoqda = false
+            }
+        }
+    }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,52 @@
+<!-- templates/sotuv/forma.html -->
+{% extends 'base.html' %}
+{% block title %}Yangi sotuv{% endblock %}
+
+{% block content %}
+<div class="card" x-data="sotuvForma()">
+    <h2>🛒 Yangi sotuv</h2>
+    <br>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Dori tanlang</label>
+                <select name="dori_id"
+                        hx-get="{% url 'sotuv:qoldiq_htmx' %}"
+                        hx-trigger="change"
+                        hx-target="#qoldiq-info"
+                        hx-include="[name='dori_id']">
+                    <option value="">— Dori tanlang —</option>
+                    {% for dori in dorilar %}
+                        <option value="{{ dori.pk }}">{{ dori.nomi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Miqdor</label>
+                <input type="number" name="miqdor" min="1" placeholder="0" required>
+            </div>
+        </div>
+
+        <!-- HTMX qoldiq ma'lumoti -->
+        <div id="qoldiq-info"></div>
+
+        <br>
+        <div style="display:flex; gap:1rem; justify-content:flex-end">
+            <a href="{% url 'sotuv:royxat' %}" class="btn">Bekor qilish</a>
+            <button type="submit" class="btn btn-success">✅ Sotish</button>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+function sotuvForma() {
+    return {}
+}
+</script>
+{% endblock %}
+{% endblock %}

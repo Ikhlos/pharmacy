@@ -1,0 +1,44 @@
+<!-- templates/sotuv/detail.html -->
+{% extends 'base.html' %}
+{% block title %}Sotuv #{{ sotuv.pk }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>🛒 Sotuv #{{ sotuv.pk }}</h2>
+    <br>
+    <div class="grid-2">
+        <div><strong>Sana:</strong> {{ sotuv.sana }}</div>
+        <div><strong>Jami summa:</strong> {{ sotuv.umumiy_summa|floatformat:0 }} so'm</div>
+    </div>
+    <br>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Dori</th>
+                <th>Partiya muddati</th>
+                <th>Miqdor</th>
+                <th>Narx</th>
+                <th>Jami</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for qator in sotuv.qatorlar.all %}
+            <tr>
+                <td>{{ qator.partiya.dori.nomi }}</td>
+                <td>{{ qator.partiya.yaroqlilik_muddati }}</td>
+                <td>{{ qator.miqdor }}</td>
+                <td>{{ qator.narx|floatformat:0 }} so'm</td>
+                <td>{{ qator.jami_summa|floatformat:0 }} so'm</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr style="font-weight:bold; background:#f8f9fa">
+                <td colspan="4">Jami:</td>
+                <td>{{ sotuv.umumiy_summa|floatformat:0 }} so'm</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+{% endblock %}

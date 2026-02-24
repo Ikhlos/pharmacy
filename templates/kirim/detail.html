@@ -1,0 +1,49 @@
+<!-- templates/kirim/detail.html -->
+{% extends 'base.html' %}
+{% block title %}Kirim #{{ kirim.pk }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📦 Kirim #{{ kirim.pk }}</h2>
+    <br>
+    <div class="grid-3">
+        <div><strong>Sana:</strong> {{ kirim.sana }}</div>
+        <div><strong>Yetkazuvchi:</strong> {{ kirim.yetkazuvchi|default:"—" }}</div>
+        <div><strong>Jami summa:</strong> {{ kirim.umumiy_summa|floatformat:0 }} so'm</div>
+    </div>
+    <br>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Dori</th>
+                <th>Miqdor</th>
+                <th>Qoldiq</th>
+                <th>Kirim narxi</th>
+                <th>Sotish narxi</th>
+                <th>Yaroqlilik muddati</th>
+                <th>Holat</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for partiya in kirim.partiyalar.all %}
+            <tr>
+                <td>{{ partiya.dori.nomi }}</td>
+                <td>{{ partiya.miqdor }}</td>
+                <td>{{ partiya.qoldiq }}</td>
+                <td>{{ partiya.kirim_narxi|floatformat:0 }}</td>
+                <td>{{ partiya.sotish_narxi|floatformat:0 }}</td>
+                <td>{{ partiya.yaroqlilik_muddati }}</td>
+                <td>
+                    {% if partiya.tugayaptimi %}
+                        <span class="badge badge-warning">Tugayapti</span>
+                    {% else %}
+                        <span class="badge badge-success">Normal</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

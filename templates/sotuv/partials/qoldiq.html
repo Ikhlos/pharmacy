@@ -1,0 +1,13 @@
+<!-- templates/sotuv/partials/qoldiq.html -->
+{% if dori %}
+<div class="alert {% if qoldiq == 0 %}alert-danger{% elif dori.kam_qoldiqmi %}alert-warning{% else %}alert-success{% endif %}"
+     style="margin-top: 0.5rem">
+    {% if qoldiq == 0 %}
+        ❌ <strong>{{ dori.nomi }}</strong> — qoldiq yo'q!
+    {% elif dori.kam_qoldiqmi %}
+        ⚠️ <strong>{{ dori.nomi }}</strong> — qoldiq kam: {{ qoldiq }} {{ dori.get_birlik_display }}
+    {% else %}
+        ✅ <strong>{{ dori.nomi }}</strong> — mavjud qoldiq: {{ qoldiq }} {{ dori.get_birlik_display }}
+    {% endif %}
+</div>
+{% endif %}

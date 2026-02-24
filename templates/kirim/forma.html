@@ -1,0 +1,67 @@
+<!-- templates/kirim/forma.html -->
+{% extends 'base.html' %}
+{% block title %}Yangi kirim{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>📦 Yangi kirim</h2>
+    <br>
+
+    <form method="post" x-data="kirimForma()">
+        {% csrf_token %}
+
+        <!-- Kirim ma'lumotlari -->
+        <div class="grid-3">
+            <div class="form-group">
+                <label>Sana</label>
+                {{ kirim_form.sana }}
+            </div>
+            <div class="form-group">
+                <label>Yetkazuvchi</label>
+                {{ kirim_form.yetkazuvchi }}
+            </div>
+            <div class="form-group">
+                <label>Izoh</label>
+                {{ kirim_form.izoh }}
+            </div>
+        </div>
+
+        <hr style="margin: 1.5rem 0">
+        <h3>Dorilar</h3>
+        <br>
+
+        {{ formset.management_form }}
+
+        <table id="partiyalar-jadval">
+            <thead>
+                <tr>
+                    <th>Dori</th>
+                    <th>Miqdor</th>
+                    <th>Kirim narxi</th>
+                    <th>Sotish narxi</th>
+                    <th>Yaroqlilik muddati</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for form in formset %}
+                <tr>
+                    <td>{{ form.dori }}</td>
+                    <td>{{ form.miqdor }}</td>
+                    <td>{{ form.kirim_narxi }}</td>
+                    <td>{{ form.sotish_narxi }}</td>
+                    <td>{{ form.yaroqlilik_muddati }}</td>
+                    <td>{{ form.DELETE }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <br>
+        <div style="display:flex; gap:1rem; justify-content:flex-end">
+            <a href="{% url 'kirim:royxat' %}" class="btn">Bekor qilish</a>
+            <button type="submit" class="btn btn-success">💾 Saqlash</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

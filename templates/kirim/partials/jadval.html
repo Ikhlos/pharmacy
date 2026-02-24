@@ -1,0 +1,31 @@
+<!-- templates/kirim/partials/jadval.html -->
+<table>
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Sana</th>
+            <th>Yetkazuvchi</th>
+            <th>Dorilar soni</th>
+            <th>Jami summa</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for kirim in kirimlar %}
+        <tr>
+            <td>{{ kirim.pk }}</td>
+            <td>{{ kirim.sana }}</td>
+            <td>{{ kirim.yetkazuvchi|default:"—" }}</td>
+            <td>{{ kirim.partiyalar.count }} ta</td>
+            <td>{{ kirim.umumiy_summa|floatformat:0 }} so'm</td>
+            <td>
+                <a href="{% url 'kirim:detail' kirim.pk %}" class="btn btn-primary">Ko'rish</a>
+            </td>
+        </tr>
+        {% empty %}
+            <tr><td colspan="6" style="text-align:center; color:#999; padding:2rem">Kirimlar yo'q</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% include 'includes/pagination.html' %}

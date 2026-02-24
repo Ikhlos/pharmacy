@@ -1,0 +1,171 @@
+<!-- templates/base.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dorixona{% endblock %}</title>
+
+<!--    &lt;!&ndash; Alpine JS &ndash;&gt;-->
+<!--    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>-->
+<!--    &lt;!&ndash; HTMX &ndash;&gt;-->
+<!--    <script src="https://unpkg.com/htmx.org@1.9.10"></script>-->
+
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    <script defer src="{% static 'js/alpine.min.js' %}"></script>
+    <script src="{% static 'js/chart.min.js' %}"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f5f6fa;
+            color: #333;
+        }
+
+        .navbar {
+            background: #2c3e50;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            height: 60px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            font-size: 0.95rem;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .navbar a:hover { background: rgba(255,255,255,0.1); }
+        .navbar .brand { font-size: 1.2rem; font-weight: bold; color: #3498db; }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 { margin-bottom: 1rem; color: #2c3e50; }
+
+        .btn {
+            padding: 0.5rem 1.2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary { background: #3498db; color: white; }
+        .btn-success { background: #27ae60; color: white; }
+        .btn-danger  { background: #e74c3c; color: white; }
+        .btn:hover { opacity: 0.85; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 0.75rem 1rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #555; }
+        tr:hover { background: #fafafa; }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 500; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+
+        .badge {
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger  { background: #f8d7da; color: #721c24; }
+
+        .alert {
+            padding: 0.8rem 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        .alert-success { background: #d4edda; color: #155724; }
+        .alert-danger  { background: #f8d7da; color: #721c24; }
+
+        #messages { position: fixed; top: 1rem; right: 1rem; z-index: 999; }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="brand">💊 Dorixona</a>
+    <a href="/dorilar/">Dorilar</a>
+    <a href="/kirim/">Kirim</a>
+    <a href="/sotuv/">Sotuv</a>
+    <a href="/hisobot/">Hisobot</a>
+    <a href="/hisobot/qoldiq/">Sklad</a>
+    <a href="/sotuv/pos/"
+       style="background:#e74c3c; padding:0.4rem 1rem; border-radius:6px">
+        🖥 Kassa
+
+    </a>
+
+    <div style="margin-left:auto; display:flex; align-items:center; gap:1rem">
+        <span style="color:#aaa; font-size:0.9rem">
+            👤 {{ request.user.username }}
+        </span>
+        <form method="post" action="/logout/" style="margin:0">
+            {% csrf_token %}
+            <button type="submit"
+                    style="background:rgba(255,255,255,0.1); border:none; color:white; padding:0.4rem 1rem; border-radius:6px; cursor:pointer">
+                Chiqish
+            </button>
+        </form>
+    </div>
+</nav>
+
+<div id="messages">
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}"
+             x-data="{ show: true }"
+             x-show="show"
+             x-init="setTimeout(() => show = false, 3000)">
+            {{ message }}
+        </div>
+    {% endfor %}
+</div>
+
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

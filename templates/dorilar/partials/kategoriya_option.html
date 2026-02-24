@@ -1,0 +1,19 @@
+<!-- templates/dorilar/partials/kategoriya_option.html -->
+{% if xato %}
+    <div style="color:#e74c3c; font-size:0.85rem; margin-top:0.3rem">❌ Xatolik!</div>
+{% elif yangi %}
+    <div style="color:#27ae60; font-size:0.85rem; margin-top:0.3rem"
+         x-data
+         x-init="
+             $dispatch('kategoriya-qoshildi', {
+                 id: {{ kategoriya.pk }},
+                 nomi: '{{ kategoriya.nomi }}'
+             })
+         ">
+        ✅ "{{ kategoriya.nomi }}" qo'shildi
+    </div>
+{% else %}
+    <div style="color:#f39c12; font-size:0.85rem; margin-top:0.3rem">
+        ⚠️ "{{ kategoriya.nomi }}" allaqachon mavjud
+    </div>
+{% endif %}
